@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Portaria" />
-<title>Portaria Reserva Camará</title>
+<meta name="apple-mobile-web-app-title" content="Acha Lot" />
+<title>Acha lote</title>
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -66,8 +66,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   .app {
     width: min(880px, 100%);
     margin: 0 auto;
-    padding: 28px 20px 48px;
+    padding: 8px 20px 48px;
   }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    margin: 0 0 8px;
+    padding: 0;
+    background: var(--bg);
+  }
+  .mode-menu { margin-left: auto; }
   header {
     display: flex;
     flex-direction: column;
@@ -81,26 +94,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     mix-blend-mode: multiply;
   }
   header p {
-    margin: 2px 0 0;
+    margin: 0 0 6px;
     color: var(--muted);
-    font-size: 14px;
-  }
-  .controls {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    margin-top: 18px;
-    padding: 12px 0;
-    background: var(--bg);
+    font-size: 16px;
+    font-weight: 800;
   }
   .mode-menu {
-    position: fixed;
-    top: 14px;
-    right: 14px;
+    position: relative;
     z-index: 5;
   }
   .mode-btn, .mode-option {
@@ -150,9 +150,25 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin: 0;
+    margin: 18px 0 0;
+    min-width: 0;
     font-weight: 700;
     font-size: 16px;
+  }
+  .inicio-btn {
+    flex: none;
+    background: none;
+    color: var(--green);
+    padding: 8px 2px;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .inicio-btn.is-home { text-decoration: none; }
+  .inicio-btn:hover, .inicio-btn:focus-visible {
+    color: var(--ink);
+    outline: 2px solid transparent;
   }
   .crumbs button {
     background: none;
@@ -219,15 +235,39 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     align-items: center;
     text-align: center;
   }
-  .qr-wrap h2 { margin-bottom: 6px; }
+  .qr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .qr-label {
+    margin: 0;
+    min-width: 0;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .qr-mark {
+    width: 100%;
+    margin: 10px 0 16px;
+    text-align: left;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
   .qr-wrap .hint {
-    margin: 0 0 20px;
+    margin: 16px 0 0;
     color: var(--muted);
     font-size: 15px;
   }
   #qrcode {
-    width: min(280px, 78vw);
-    height: min(280px, 78vw);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
     background: #fff;
     border-radius: 12px;
     overflow: hidden;
@@ -241,21 +281,28 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     color: var(--muted);
   }
   .status.error { color: #8a2b2b; }
-  .home-link {
-    display: block;
-    width: fit-content;
-    margin: 18px auto 0;
-    padding: 8px;
-    background: none;
-    border: 0;
-    color: var(--muted);
+  .route-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+    flex: none;
+    color: var(--green);
     font-size: 16px;
     font-weight: 700;
-    text-align: center;
+    text-decoration: none;
+  }
+  .route-link span {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .home-link:hover, .home-link:focus-visible {
+  .route-link svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex: none;
+  }
+  .route-link:hover, .route-link:focus-visible {
     color: var(--ink);
     outline: 2px solid transparent;
   }
@@ -263,22 +310,22 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </head>
 <body>
   <div class="app">
+    <div class="topbar">
+      <button type="button" class="inicio-btn is-home" id="inicio-btn">Início</button>
+      <div class="mode-menu">
+        <button type="button" class="mode-btn" id="mode-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo de navegação: Carro">
+          <span id="mode-icon" aria-hidden="true"></span>
+          <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path fill="currentColor" d="M1.2 1.4 6 6.2 10.8 1.4"/></svg>
+        </button>
+        <ul class="mode-list" id="mode-list" role="listbox" hidden></ul>
+      </div>
+    </div>
+
     <header>
+      <p>Acha lote</p>
       <img class="logo" src="logo-reserva-camara.png" width="422" height="380" alt="Reserva Camará">
-      <p>Portaria</p>
     </header>
-
-    <div class="mode-menu">
-      <button type="button" class="mode-btn" id="mode-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo de navegação: Carro">
-        <span id="mode-icon" aria-hidden="true"></span>
-        <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path fill="currentColor" d="M1.2 1.4 6 6.2 10.8 1.4"/></svg>
-      </button>
-      <ul class="mode-list" id="mode-list" role="listbox" hidden></ul>
-    </div>
-
-    <div class="controls">
-      <nav class="crumbs" id="crumbs" aria-label="Você está em"></nav>
-    </div>
+    <nav class="crumbs" id="crumbs" aria-label="Você está em"></nav>
 
     <p id="status" class="status">Carregando lotes…</p>
 
@@ -292,11 +339,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
     <section id="screen-qr" class="screen" hidden>
       <div class="qr-wrap">
-        <h2 id="qr-title">QR</h2>
-        <p class="hint">Aponte a câmera do celular. O Google Maps abre a rota a partir da portaria.</p>
+        <div class="qr-head">
+          <p class="qr-label" id="qr-title">Quadra</p>
+          <a class="route-link" id="route-link" href="" target="_blank" rel="noopener" hidden><span>Ver rota</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/></svg></a>
+        </div>
+        <p class="qr-mark" id="qr-mark">E5</p>
         <div id="qrcode"></div>
+        <p class="hint">Aponte a câmera do celular, abre no Google Maps e escolhe a rota de carro, a pé ou de bike a partir da portaria.</p>
       </div>
-      <button type="button" class="home-link" id="home-link">Voltar ao início</button>
     </section>
   </div>
 
@@ -309,8 +359,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var quadraGrid = document.getElementById('quadra-grid');
   var loteGrid = document.getElementById('lote-grid');
   var crumbsEl = document.getElementById('crumbs');
+  var inicioBtn = document.getElementById('inicio-btn');
   var qrTitle = document.getElementById('qr-title');
+  var qrMark = document.getElementById('qr-mark');
   var qrBox = document.getElementById('qrcode');
+  var routeLink = document.getElementById('route-link');
   var modeBtn = document.getElementById('mode-btn');
   var modeIcon = document.getElementById('mode-icon');
   var modeList = document.getElementById('mode-list');
@@ -366,6 +419,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         crumbsEl.appendChild(btn);
       }
     });
+    inicioBtn.classList.toggle('is-home', !currentQuadra);
   }
 
   function showHome() {
@@ -376,6 +430,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     screenQr.hidden = true;
     qrBox.replaceChildren();
     qrBox.removeAttribute('title');
+    routeLink.hidden = true;
+    routeLink.removeAttribute('href');
     renderCrumbs();
   }
 
@@ -428,10 +484,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   function drawQR(lote) {
     qrTitle.textContent = 'Quadra ' + lote.quadra + ', Lote ' + lote.lote;
-    document.querySelector('#screen-qr .hint').textContent =
-      modeLabel[travelMode] + '. Aponte a câmera do celular. O Google Maps abre a rota a partir da portaria.';
+    qrMark.textContent = lote.quadra + lote.lote;
     qrBox.replaceChildren();
     var url = mapsUrl(lote);
+    routeLink.href = url;
+    routeLink.hidden = false;
     if (window.QRCode) {
       new QRCode(qrBox, {
         text: url,
@@ -496,7 +553,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   });
   renderModeMenu();
 
-  document.getElementById('home-link').addEventListener('click', showHome);
+  inicioBtn.addEventListener('click', showHome);
 
   fetch('data.json')
     .then(function (res) {
