@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Acha lote</title>
+<script>
+(function () {
+  var path = location.pathname;
+  var cut = path.length;
+  var routeAt = path.search(/\/quadra\//i);
+  if (routeAt !== -1 && routeAt < cut) cut = routeAt;
+  var base = path.slice(0, cut).replace(/\/index\.html$/, '');
+  if (base.charAt(base.length - 1) !== '/') base += '/';
+  var route = path.slice(base.length - 1) || '/';
+  try { sessionStorage.setItem('acha-route', route); } catch (e) {}
+  location.replace(base + 'index.html');
+})();
+</script>

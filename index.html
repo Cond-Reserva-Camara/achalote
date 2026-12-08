@@ -2,6 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<script>
+(function () {
+  var path = location.pathname;
+  var cut = path.length;
+  var routeAt = path.search(/\/quadra\//i);
+  if (routeAt !== -1 && routeAt < cut) cut = routeAt;
+  var base = path.slice(0, cut).replace(/\/index\.html$/, '');
+  if (base.charAt(base.length - 1) !== '/') base += '/';
+  var el = document.createElement('base');
+  el.href = base;
+  document.head.appendChild(el);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#1c4a32" />
@@ -64,40 +77,78 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   }
   .app {
+    position: relative;
     width: min(880px, 100%);
     margin: 0 auto;
-    padding: 8px 20px 48px;
+    padding: 0 20px 48px;
   }
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 4;
+  .settings {
+    position: absolute;
+    top: 8px;
+    right: 20px;
+    z-index: 6;
+  }
+  .settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: rgba(255, 252, 247, 0.92);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .settings-btn svg { width: 22px; height: 22px; display: block; }
+  .settings-btn:hover, .settings-btn:focus-visible {
+    color: var(--green);
+    border-color: var(--green);
+    outline: 2px solid transparent;
+  }
+  .settings-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .settings-list[hidden] { display: none; }
+  .settings-option {
+    background: none;
+    color: var(--ink);
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 10px;
+  }
+  .settings-option:hover, .settings-option:focus-visible {
+    color: var(--green);
+    outline: 2px solid transparent;
+  }
+  .head-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     height: 48px;
-    margin: 0 0 8px;
-    padding: 0;
-    background: var(--bg);
+    margin-top: 16px;
   }
   .mode-menu { margin-left: auto; }
   header {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    justify-content: center;
+    padding-top: 28px;
   }
   .logo {
     width: 148px;
     height: auto;
     display: block;
     mix-blend-mode: multiply;
-  }
-  header p {
-    margin: 0 0 6px;
-    color: var(--muted);
-    font-size: 16px;
-    font-weight: 800;
   }
   .mode-menu {
     position: relative;
@@ -145,41 +196,41 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     border-color: var(--green);
     outline: 2px solid transparent;
   }
-  .crumbs {
+  .step-back {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    margin: 0;
+  }
+  .step-back-btn {
+    display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin: 18px 0 0;
-    min-width: 0;
-    font-weight: 700;
-    font-size: 16px;
-  }
-  .inicio-btn {
-    flex: none;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
     background: none;
     color: var(--green);
-    padding: 8px 2px;
-    font-weight: 700;
     font-size: 16px;
+    font-weight: 700;
+  }
+  .step-back-btn span {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .inicio-btn.is-home { text-decoration: none; }
-  .inicio-btn:hover, .inicio-btn:focus-visible {
+  .step-back-btn svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex: none;
+  }
+  .step-back-btn:hover, .step-back-btn:focus-visible {
     color: var(--ink);
     outline: 2px solid transparent;
   }
-  .crumbs button {
-    background: none;
-    color: var(--green);
-    padding: 8px 2px;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .crumbs .current { padding: 8px 2px; }
-  .crumbs .sep { color: var(--muted); font-weight: 600; }
+  .step-back-btn[hidden] { display: none; }
   .screen { margin-top: 8px; }
   @media (min-width: 768px) {
     #screen-qr { margin-top: 40px; }
@@ -246,16 +297,36 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 12px 12px;
     width: 100%;
     margin-bottom: 6px;
   }
-  .qr-label {
+  .copy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     margin: 0;
-    min-width: 0;
-    text-align: left;
+    padding: 0;
+    flex: none;
+    background: none;
+    color: var(--green);
     font-size: 16px;
     font-weight: 700;
+  }
+  .copy-link span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .copy-link svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex: none;
+  }
+  .copy-link:hover, .copy-link:focus-visible {
+    color: var(--ink);
+    outline: 2px solid transparent;
   }
   .qr-mark {
     width: 100%;
@@ -317,8 +388,21 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <button type="button" class="inicio-btn is-home" id="inicio-btn">Início</button>
+    <div class="settings">
+      <button type="button" class="settings-btn" id="settings-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>
+      </button>
+      <ul class="settings-list" id="settings-list" hidden>
+        <li><button type="button" class="settings-option" id="check-update">Checar atualização</button></li>
+      </ul>
+    </div>
+    <header>
+      <img class="logo" src="logo-reserva-camara.png" width="422" height="380" alt="Reserva Camará">
+    </header>
+    <div class="head-row">
+      <div class="step-back">
+        <button type="button" class="step-back-btn" id="step-back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg><span id="step-back-label">Voltar</span></button>
+      </div>
       <div class="mode-menu">
         <button type="button" class="mode-btn" id="mode-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Modo de navegação: Carro">
           <span id="mode-icon" aria-hidden="true"></span>
@@ -327,12 +411,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <ul class="mode-list" id="mode-list" role="listbox" hidden></ul>
       </div>
     </div>
-
-    <header>
-      <p>Acha lote</p>
-      <img class="logo" src="logo-reserva-camara.png" width="422" height="380" alt="Reserva Camará">
-    </header>
-    <nav class="crumbs" id="crumbs" aria-label="Você está em"></nav>
 
     <p id="status" class="status">Carregando lotes…</p>
 
@@ -347,7 +425,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <section id="screen-qr" class="screen" hidden>
       <div class="qr-wrap">
         <div class="qr-head">
-          <p class="qr-label" id="qr-title">Quadra</p>
+          <button type="button" class="copy-link" id="copy-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z"/><path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar rota</span></button>
           <a class="route-link" id="route-link" href="" target="_blank" rel="noopener" hidden><span>Ver rota</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/></svg></a>
         </div>
         <p class="qr-mark" id="qr-mark">E5</p>
@@ -365,12 +443,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var screenQr = document.getElementById('screen-qr');
   var quadraGrid = document.getElementById('quadra-grid');
   var loteGrid = document.getElementById('lote-grid');
-  var crumbsEl = document.getElementById('crumbs');
-  var inicioBtn = document.getElementById('inicio-btn');
-  var qrTitle = document.getElementById('qr-title');
+  var stepBackBtn = document.getElementById('step-back');
+  var stepBackLabel = document.getElementById('step-back-label');
   var qrMark = document.getElementById('qr-mark');
   var qrBox = document.getElementById('qrcode');
   var routeLink = document.getElementById('route-link');
+  var copyLink = document.getElementById('copy-link');
+  var copyLabel = copyLink.querySelector('span');
   var modeBtn = document.getElementById('mode-btn');
   var modeIcon = document.getElementById('mode-icon');
   var modeList = document.getElementById('mode-list');
@@ -394,52 +473,134 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       '&destination=' + dest + '&travelmode=' + travelMode;
   }
 
-  function renderCrumbs() {
-    var items = [{ label: 'Quadras', go: 'home' }];
-    if (currentQuadra) items.push({ label: 'Quadra ' + currentQuadra.quadra, go: 'lotes' });
-    if (currentLote) items.push({ label: 'Lote ' + currentLote.lote, go: 'qr' });
-
-    crumbsEl.replaceChildren();
-    items.forEach(function (item, index) {
-      if (index) {
-        var sep = document.createElement('span');
-        sep.className = 'sep';
-        sep.setAttribute('aria-hidden', 'true');
-        sep.textContent = '>';
-        crumbsEl.appendChild(sep);
-      }
-      var current = index === items.length - 1;
-      if (current) {
-        var span = document.createElement('span');
-        span.className = 'current';
-        span.setAttribute('aria-current', 'page');
-        span.textContent = item.label;
-        crumbsEl.appendChild(span);
-      } else {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = item.label;
-        btn.addEventListener('click', function () {
-          if (item.go === 'home') showHome();
-          else showLotes();
-        });
-        crumbsEl.appendChild(btn);
-      }
-    });
-    inicioBtn.classList.toggle('is-home', !currentQuadra);
+  function appBase() {
+    return new URL('.', document.baseURI).pathname.replace(/\/$/, '');
   }
 
-  function showHome() {
+  function pathFromLocation() {
+    var base = appBase();
+    var rest = location.pathname.slice(base.length) || '/';
+    if (rest === '/' || rest === '/index.html') {
+      try {
+        var saved = sessionStorage.getItem('acha-route');
+        if (saved) {
+          sessionStorage.removeItem('acha-route');
+          return saved;
+        }
+      } catch (e) {}
+      return '/';
+    }
+    return rest;
+  }
+
+  function findQuadra(letter) {
+    var wanted = String(letter).toUpperCase();
+    for (var i = 0; i < byQuadra.length; i++) {
+      if (String(byQuadra[i].quadra).toUpperCase() === wanted) return byQuadra[i];
+    }
+    return null;
+  }
+
+  function paintBack(label) {
+    if (!label) {
+      stepBackBtn.hidden = true;
+      return;
+    }
+    stepBackLabel.textContent = label;
+    stepBackBtn.hidden = false;
+  }
+
+  function clearQr() {
+    qrBox.replaceChildren();
+    qrBox.removeAttribute('title');
+    routeLink.hidden = true;
+    routeLink.removeAttribute('href');
+  }
+
+  function paintHome() {
     currentQuadra = null;
     currentLote = null;
     screenQuadras.hidden = false;
     screenLotes.hidden = true;
     screenQr.hidden = true;
-    qrBox.replaceChildren();
-    qrBox.removeAttribute('title');
-    routeLink.hidden = true;
-    routeLink.removeAttribute('href');
-    renderCrumbs();
+    clearQr();
+    paintBack(null);
+  }
+
+  function paintLotes(group) {
+    currentQuadra = group;
+    currentLote = null;
+    renderLotButtons();
+    screenQuadras.hidden = true;
+    screenLotes.hidden = false;
+    screenQr.hidden = true;
+    clearQr();
+    paintBack('Voltar para início');
+  }
+
+  function paintLote(group, lote) {
+    currentQuadra = group;
+    currentLote = lote;
+    drawQR(lote);
+    screenQuadras.hidden = true;
+    screenLotes.hidden = true;
+    screenQr.hidden = false;
+    paintBack('Voltar para quadra ' + group.quadra);
+  }
+
+  function renderRoute(path) {
+    var loteMatch = /^\/quadra\/([A-Za-z]+)\/lote\/(\d+)$/i.exec(path);
+    var quadraMatch = /^\/quadra\/([A-Za-z]+)$/i.exec(path);
+    if (loteMatch) {
+      var group2 = findQuadra(loteMatch[1]);
+      var num = Number(loteMatch[2]);
+      var lote = group2 && group2.lotes.find(function (item) { return item.lote === num; });
+      if (!lote) return navigate('/', true);
+      paintLote(group2, lote);
+      return;
+    }
+    if (quadraMatch) {
+      var group = findQuadra(quadraMatch[1]);
+      if (!group) return navigate('/', true);
+      paintLotes(group);
+      return;
+    }
+    paintHome();
+  }
+
+  function navigate(path, replace) {
+    var current = history.state && history.state.path;
+    if (!replace && current === path) return;
+    var url = appBase() + path;
+    var state = { path: path };
+    if (replace || !current) history.replaceState(state, '', url);
+    else history.pushState(state, '', url);
+    renderRoute(path);
+  }
+
+  function seedHistory(path) {
+    var chain = ['/'];
+    var loteMatch = /^\/quadra\/([A-Za-z]+)\/lote\/(\d+)$/i.exec(path);
+    var quadraMatch = /^\/quadra\/([A-Za-z]+)$/i.exec(path);
+    if (loteMatch) {
+      var letter = loteMatch[1].toUpperCase();
+      chain.push('/quadra/' + letter);
+      chain.push('/quadra/' + letter + '/lote/' + loteMatch[2]);
+    } else if (quadraMatch) {
+      chain.push('/quadra/' + quadraMatch[1].toUpperCase());
+    }
+    chain.forEach(function (item, index) {
+      var url = appBase() + item;
+      var state = { path: item };
+      if (index === 0) history.replaceState(state, '', url);
+      else history.pushState(state, '', url);
+    });
+  }
+
+  function bootRoute() {
+    var path = pathFromLocation();
+    if (!(history.state && history.state.path)) seedHistory(path);
+    renderRoute((history.state && history.state.path) || '/');
   }
 
   function renderLotButtons() {
@@ -453,21 +614,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       var span = document.createElement('span');
       span.textContent = 'Lote';
       btn.append(strong, span);
-      btn.addEventListener('click', function () { openLote(lote); });
+      btn.addEventListener('click', function () {
+        navigate('/quadra/' + lote.quadra + '/lote/' + lote.lote);
+      });
       loteGrid.appendChild(btn);
     });
-  }
-
-  function showLotes() {
-    if (!currentQuadra) return showHome();
-    currentLote = null;
-    renderLotButtons();
-    screenQuadras.hidden = true;
-    screenLotes.hidden = false;
-    screenQr.hidden = true;
-    qrBox.replaceChildren();
-    qrBox.removeAttribute('title');
-    renderCrumbs();
   }
 
   function fillQuadras() {
@@ -482,15 +633,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       span.textContent = group.lotes.length + (group.lotes.length === 1 ? ' lote' : ' lotes');
       btn.append(strong, span);
       btn.addEventListener('click', function () {
-        currentQuadra = group;
-        showLotes();
+        navigate('/quadra/' + group.quadra);
       });
       quadraGrid.appendChild(btn);
     });
   }
 
   function drawQR(lote) {
-    qrTitle.textContent = 'Quadra ' + lote.quadra + ', Lote ' + lote.lote;
     qrMark.textContent = lote.quadra + lote.lote;
     qrBox.replaceChildren();
     var url = mapsUrl(lote);
@@ -506,15 +655,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         correctLevel: QRCode.CorrectLevel.M
       });
     }
-  }
-
-  function openLote(lote) {
-    currentLote = lote;
-    drawQR(lote);
-    screenQuadras.hidden = true;
-    screenLotes.hidden = true;
-    screenQr.hidden = false;
-    renderCrumbs();
   }
 
   function renderModeMenu() {
@@ -552,15 +692,85 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     modeList.hidden = !open;
     modeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+  var settingsBtn = document.getElementById('settings-btn');
+  var settingsList = document.getElementById('settings-list');
+  var checkUpdateBtn = document.getElementById('check-update');
+
+  function closeSettings() {
+    settingsList.hidden = true;
+    settingsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  settingsBtn.addEventListener('click', function () {
+    var open = settingsList.hidden;
+    closeModeMenu();
+    settingsList.hidden = !open;
+    settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  checkUpdateBtn.addEventListener('click', function () {
+    checkUpdateBtn.textContent = 'Atualizando…';
+    var path = (history.state && history.state.path) || '/';
+    var clearCaches = window.caches
+      ? caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+        })
+      : Promise.resolve();
+    clearCaches.then(function () {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        location.reload();
+        return;
+      }
+      try { sessionStorage.setItem('acha-route', path); } catch (e) {}
+      location.replace((appBase() || '') + '/index.html');
+    });
+  });
   document.addEventListener('click', function (event) {
     if (!event.target.closest('.mode-menu')) closeModeMenu();
+    if (!event.target.closest('.settings')) closeSettings();
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') closeModeMenu();
+    if (event.key === 'Escape') {
+      closeModeMenu();
+      closeSettings();
+    }
   });
   renderModeMenu();
 
-  inicioBtn.addEventListener('click', showHome);
+  function copyLotLink(url) {
+    var done = function () {
+      copyLabel.textContent = 'Copiado';
+      setTimeout(function () { copyLabel.textContent = 'Copiar rota'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { legacyCopy(url).then(done); });
+      return;
+    }
+    legacyCopy(url).then(done);
+  }
+
+  function legacyCopy(url) {
+    return new Promise(function (resolve) {
+      var input = document.createElement('textarea');
+      input.value = url;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.left = '-9999px';
+      document.body.appendChild(input);
+      input.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(input);
+      resolve();
+    });
+  }
+
+  copyLink.addEventListener('click', function () {
+    copyLotLink(routeLink.href);
+  });
+
+  stepBackBtn.addEventListener('click', function () { history.back(); });
+  window.addEventListener('popstate', function () {
+    renderRoute((history.state && history.state.path) || pathFromLocation());
+  });
 
   fetch('data.json')
     .then(function (res) {
@@ -585,7 +795,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       });
       statusEl.hidden = true;
       fillQuadras();
-      showHome();
+      bootRoute();
     })
     .catch(function () {
       statusEl.hidden = false;
