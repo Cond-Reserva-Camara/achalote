@@ -1,4 +1,4 @@
-var CACHE = 'portaria-v18';
+var CACHE = 'portaria-v20';
 
 var ASSETS = [
   './',
